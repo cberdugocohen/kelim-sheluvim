@@ -1008,7 +1008,7 @@
         const image = items.flatMap(r => r.s.images || []).find(u => !/\.(mp4|mov|webm)(\?|$)/i.test(u)) || '';
         const phone = s.provider_phone ? s.provider_phone.replace(/\D/g, '') : '';
         const whatsappPhone = phone.startsWith('0') ? '972' + phone.substring(1) : phone.startsWith('972') ? phone : '972' + phone;
-        const initials = s.provider_name ? s.provider_name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2) : '👤';
+        const initials = s.provider_name ? s.provider_name.split(/\s+/).filter(n => /^\p{L}/u.test(n)).map(n => n[0]).join('').substring(0, 2) : '👤';
         const total = PROVIDER_COUNT[s._pkey];
         const shownDesc = new Set();
         const svcHtml = items.map(({ s: v, hits }) => {
