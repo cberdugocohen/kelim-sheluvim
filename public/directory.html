@@ -1032,7 +1032,7 @@
             <div class="svc">
               <h3 class="service-title">${highlight(v.title, hitSet)}</h3>
               ${(v.images || []).filter(u => /\.(mp4|mov|webm)(\?|$)/i.test(u)).map(u => `<video class="svc-video" src="${esc(u)}" controls preload="metadata" playsinline></video>`).join('')}
-              ${gallery.length ? `<div class="svc-gallery">${gallery.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>`).join('')}</div>` : ''}
+              ${gallery.length ? `<div class="svc-gallery">${gallery.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(v.title)} – תמונה ${i + 1}" loading="lazy" onerror="this.parentNode.remove()"></a>`).join('')}</div>` : ''}
               ${showDesc && descHit ? `<p class="svc-snippet">${snippet(d, hitSet)}</p>` : ''}
               ${showDesc ? `<p class="service-description${descHit ? ' open' : ''}">${highlight(v.description, hitSet)}</p>` : ''}
               <div class="service-meta">
