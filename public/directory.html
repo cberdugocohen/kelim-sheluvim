@@ -955,10 +955,10 @@
       });
 
       const filtered = results.filter(r => passes(r.s, false));
-      const anyFilter = state.query.trim() || state.group !== 'all' || state.region || state.area || state.type;
+      const anyFilter = state.query.trim() || state.group !== 'all' || state.region || state.area || state.type || state.provider;
       $('serviceCount').textContent = !anyFilter
         ? 'מציג את כל ' + services.length + ' השירותים'
-        : 'נמצאו ' + filtered.length + ' שירותים' + (state.query.trim() ? ' עבור "' + state.query.trim() + '"' : '');
+        : (filtered.length === 1 ? 'נמצא שירות אחד' : 'נמצאו ' + filtered.length + ' שירותים') + (state.query.trim() ? ' עבור "' + state.query.trim() + '"' : '');
       $('resetAll').hidden = !anyFilter;
       const nFilters = (state.group !== 'all') + !!state.region + !!state.area + !!state.type;
       $('filterCount').textContent = nFilters; $('filterCount').hidden = !nFilters;
@@ -1005,8 +1005,9 @@
         if (!byKey[k]) { byKey[k] = { s: r.s, items: [] }; cards.push(byKey[k]); }
         byKey[k].items.push(r);
       });
-      if (anyFilter) $('serviceCount').textContent += ' אצל ' + cards.length + ' נשים';
-      else $('serviceCount').textContent = 'מציג ' + services.length + ' שירותים של ' + cards.length + ' נשים';
+      const women = cards.length === 1 ? 'אישה אחת' : cards.length + ' נשים';
+      if (anyFilter) $('serviceCount').textContent += ' אצל ' + women;
+      else $('serviceCount').textContent = 'מציג ' + services.length + ' שירותים של ' + women;
 
       grid.innerHTML = cards.map(({ s, items }) => {
         const allHits = new Set(items.flatMap(r => r.hits));
