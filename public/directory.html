@@ -880,10 +880,11 @@
       const n = services.filter(s => s._types.includes(k)).length;
       if (n) typeSelect.add(new Option(v + ' (' + n + ')', k));
     });
+    AREA_PHRASES.push({ area: 'ירושלים והסביבה', ws: words('ירושלים') });
     Object.keys(areaCounts).forEach(a => AREA_PHRASES.push({ area: a, ws: words(a) }));
     Object.entries(AREA_ALIASES).forEach(([k, v]) => AREA_PHRASES.push({ area: v, ws: words(k) }));
     [...Object.keys(REGIONS), ONLINE].forEach(r => AREA_PHRASES.push({ area: r, ws: words(r) }));
-    AREA_PHRASES.push({ area: 'צפון וחיפה', ws: words('צפון') }, { area: 'צפון וחיפה', ws: words('חיפה') }, { area: 'ירושלים והסביבה', ws: words('ירושלים') });
+    AREA_PHRASES.push({ area: 'צפון וחיפה', ws: words('צפון') }, { area: 'צפון וחיפה', ws: words('חיפה') });
     AREA_PHRASES.sort((a, b) => b.ws.length - a.ws.length);
     areaSelect.onchange = () => { state.area = areaSelect.value; render(); };
     typeSelect.onchange = () => { state.type = typeSelect.value; render(); };
