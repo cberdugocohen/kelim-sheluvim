@@ -981,6 +981,7 @@
 
     function render() {
       const search = parseServiceType(state.query.trim());
+      if (search.type && search.type !== state.type) state.type = '';
       const activeType = search.type || state.type;
       const candidates = activeType ? services.filter(s => s._types.includes(activeType)) : services;
       const { results, mode, didYouMean, area } = searchServices(parseQuery(search.text), candidates);
