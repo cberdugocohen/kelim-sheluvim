@@ -905,14 +905,15 @@
     AREA_PHRASES.sort((a, b) => b.ws.length - a.ws.length);
     areaSelect.onchange = () => { state.area = areaSelect.value; render(); };
     const typeButtons = document.querySelectorAll('.service-types button');
-    function parseServiceType(query) {
+    function parseServiceType(rawQuery) {
+      const query = rawQuery.replace(/[^\p{L}\p{N}"'״׳]+/gu, ' ').trim();
       if (/^(מתנה|מתנות|מתנות מהקהילה)$/.test(query)) return { type: 'gift', text: '' };
       const free = /(^|\s)(בחינם|חינם|במתנה|ללא עלות|ללא תשלום)(?=\s|$)/g;
       const paid = /(^|\s)בתשלום(?=\s|$)/g;
       const text = query.replace(free, ' ').trim();
       if (text !== query) return { type: 'gift', text };
       const remaining = query.replace(paid, ' ').trim();
-      return { type: remaining !== query ? 'paid' : '', text: remaining };
+      return remaining !== query ? { type: 'paid', text: remaining } : { type: '', text: rawQuery };
     }
     function selectType(type) {
       state.type = type;
