@@ -981,7 +981,6 @@
 
     function render() {
       const search = parseServiceType(state.query.trim());
-      if (search.type && search.type !== state.type) state.type = '';
       const activeType = search.type || state.type;
       const candidates = activeType ? services.filter(s => s._types.includes(activeType)) : services;
       const { results, mode, didYouMean, area } = searchServices(parseQuery(search.text), candidates);
@@ -1037,7 +1036,7 @@
         $('noResultsText').textContent = results.length
           ? 'יש ' + results.length + ' תוצאות לחיפוש, אבל הן מוסתרות בגלל הסינון. נסי "ניקוי כל הסינונים".'
           : 'נסי מילה אחרת או קצרה יותר, או בחרי אחת מההצעות למעלה';
-        syncUrl();
+        syncUrl(search.type);
         return;
       }
       $('noResults').style.display = 'none';
@@ -1122,7 +1121,7 @@
         if (!open) card.querySelectorAll('video').forEach(v => v.pause());
       });
       grid.querySelectorAll('.more-btn').forEach(b => b.onclick = () => { Object.assign(state, { group: 'all', region: '', area: '', type: '' }); setQuery(b.dataset.name, b.dataset.key); });
-      syncUrl();
+      syncUrl(search.type);
     }
 
     // ---------- Suggestions (autocomplete) ----------
@@ -1203,13 +1202,13 @@
     });
 
     // ---------- Shareable search link (#q=...) ----------
-    function syncUrl() {
+    function syncUrl(queryType) {
       const p = new URLSearchParams();
       if (state.query.trim()) p.set('q', state.query.trim());
       if (state.group !== 'all') p.set('cat', state.group);
       if (state.region) p.set('region', state.region);
       if (state.area) p.set('area', state.area);
-      if (state.type) p.set('type', state.type);
+      if (state.type && !queryType) p.set('type', state.type);
       if (state.provider) p.set('p', state.provider);
       const h = p.toString();
       try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {}
