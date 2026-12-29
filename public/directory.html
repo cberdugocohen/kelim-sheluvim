@@ -666,12 +666,13 @@
     const FIELD_WEIGHTS = { title: 10, category: 6, provider: 5, area: 4, description: 2, extra: 1 };
     const PREFIXES = ['וה', 'שה', 'מה', 'לה', 'בה', 'כש', 'וב', 'ול', 'ומ', 'וש', 'ה', 'ו', 'ב', 'ל', 'מ', 'ש', 'כ'];
     const WORD_RE = /([\p{L}\p{N}"'״׳\u0591-\u05BD\u05BF-\u05C7]+)/u;
+    const HEBREW_MARKS = /[\u0591-\u05BD\u05BF-\u05C7]/g;
     const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
 
     function norm(str) {
       return String(str || '').toLowerCase()
         .replace(/\u05BE/g, ' ')
-        .replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, '')
+        .replace(HEBREW_MARKS, '')
         .replace(/[ךםןףץ]/g, c => FINALS[c])
         .replace(/["'`״׳]/g, '')
         .replace(/[^\p{L}\p{N}]+/gu, ' ')
@@ -906,9 +907,9 @@
     areaSelect.onchange = () => { state.area = areaSelect.value; render(); };
     const typeButtons = document.querySelectorAll('.service-types button');
     function parseServiceType(rawQuery) {
-      const query = rawQuery.replace(/[^\p{L}\p{N}"'״׳]+/gu, ' ').trim();
+      const query = rawQuery.replace(HEBREW_MARKS, '').replace(/[^\p{L}\p{N}"'״׳]+/gu, ' ').trim();
       if (/^(מתנה|מתנות|מתנות מהקהילה)$/.test(query)) return { type: 'gift', text: '' };
-      const free = /(^|\s)(בחינם|חינם|במתנה|ללא עלות|ללא תשלום)(?=\s|$)/g;
+      const free = /(^|\s)(בחינם|חינם|בחנם|חנם|במתנה|ללא עלות|ללא תשלום)(?=\s|$)/g;
       const paid = /(^|\s)בתשלום(?=\s|$)/g;
       const text = query.replace(free, ' ').trim();
       if (text !== query) return { type: 'gift', text };
