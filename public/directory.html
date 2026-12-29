@@ -951,8 +951,7 @@
       return (!state.provider || s._pkey === state.provider) &&
         (ignoreGroup || state.group === 'all' || s._group === state.group) &&
         (ignoreRegion || !state.region || s._regions.includes(state.region)) &&
-        (ignoreRegion || !state.area || s._area === state.area || s._area === 'כל הארץ') &&
-        (!state.type || s._types.includes(state.type));
+        (ignoreRegion || !state.area || s._area === state.area || s._area === 'כל הארץ');
     }
 
     const ICON = {
@@ -982,7 +981,8 @@
 
     function render() {
       const search = parseServiceType(state.query.trim());
-      const candidates = search.type ? services.filter(s => s.type === search.type) : services;
+      const activeType = search.type || state.type;
+      const candidates = activeType ? services.filter(s => s._types.includes(activeType)) : services;
       const { results, mode, didYouMean, area } = searchServices(parseQuery(search.text), candidates);
 
       const groupCounts = { all: 0 };
@@ -1000,7 +1000,7 @@
         ? 'מציג את כל ' + services.length + ' השירותים'
         : (filtered.length === 1 ? 'נמצא שירות אחד' : 'נמצאו ' + filtered.length + ' שירותים') + (state.query.trim() ? ' עבור "' + state.query.trim() + '"' : '');
       $('resetAll').hidden = !anyFilter;
-      const nFilters = (state.group !== 'all') + !!state.region + !!state.area + !!state.type;
+      const nFilters = (state.group !== 'all') + !!state.region + !!state.area + !!activeType;
       $('filterCount').textContent = nFilters; $('filterCount').hidden = !nFilters;
       clearBtn.hidden = !state.query;
       $('quickChips').hidden = !!state.query.trim();
@@ -1014,7 +1014,6 @@
       });
       fillCities();
       areaSelect.value = state.area; areaSelect.classList.toggle('on', !!state.area);
-      const activeType = state.type || search.type;
       typeButtons.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.type === activeType));
       typeSelect.value = activeType;
       typeSelect.classList.toggle('on', !!activeType);
