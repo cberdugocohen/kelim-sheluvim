@@ -719,13 +719,16 @@
     }
     const PROVIDER_COUNT = {};
     const VOCAB = new Set();
+    const cities = new Set(Object.values(REGIONS).flat());
     services.forEach((s, i) => {
       s._i = i;
       s._group = groupOf(s.category);
       s._area = areaOf(s);
+      const tags = parseTags(s.tags);
+      s._areas = [...new Set([s._area, ...tags.filter(tag => cities.has(tag))].filter(Boolean))];
       s._pkey = (s.provider_phone || '').replace(/\D/g, '').slice(-9) || (s.provider_email || '').toLowerCase() || s.provider_name || 'i' + i;
       PROVIDER_COUNT[s._pkey] = (PROVIDER_COUNT[s._pkey] || 0) + 1;
-      s._regions = s._area === 'כל הארץ' ? Object.keys(REGIONS) : [regionOf(s._area)].filter(Boolean);
+      s._regions = s._area === 'כל הארץ' ? Object.keys(REGIONS) : [...new Set(s._areas.map(regionOf).filter(Boolean))];
       const typeText = [s.title, s.description, s.price].join(' ');
       // Only explicit gift listings qualify, even when a paid service mentions a free consultation.
       s._types = [s.type].filter(Boolean);
@@ -733,7 +736,7 @@
       if (!s._regions.includes(ONLINE) && ONLINE_RE.test([s.title, s.description, s.geographic_area].join(' '))) s._regions.push(ONLINE);
       const fields = {
         title: s.title,
-        category: [s.category, s._group, ...parseTags(s.tags)].join(' '),
+        category: [s.category, s._group, ...tags].join(' '),
         provider: s.provider_name,
         area: [s.geographic_area, s.provider_city].join(' '),
         description: s.description,
@@ -818,7 +821,7 @@
       if (!tokens.length) return { ...none, results: candidates.map(s => ({ s, score: 0, hits: [] })) };
       const det = detectArea(tokens);
       const textTokens = det ? det.rest : tokens;
-      const inArea = s => !det || s._area === det.area || (s._area === 'כל הארץ' && det.area !== ONLINE && regionOf(det.area) !== ONLINE) || norm(s.provider_city) === norm(det.area) || s._regions.includes(det.area);
+      const inArea = s => !det || s._areas.includes(det.area) || (s._area === 'כל הארץ' && det.area !== ONLINE && regionOf(det.area) !== ONLINE) || norm(s.provider_city) === norm(det.area) || s._regions.includes(det.area);
       const areaHits = det ? det.ws : [];
       if (!textTokens.length) {
         const nationwide = s => s._area === 'כל הארץ' ? 1 : 0;
@@ -875,7 +878,11 @@
     });
 
     const areaCounts = {};
-    services.forEach(s => { if (s._area && !REGIONS[s._area]) areaCounts[s._area] = (areaCounts[s._area] || 0) + 1; });
+    services.forEach(s => {
+      for (const area of s._areas) {
+        if (!REGIONS[area]) areaCounts[area] = (areaCounts[area] || 0) + 1;
+      }
+    });
     const regionFilters = $('regionFilters');
     const regionButtons = {};
     [['', 'כל הארץ'], ...Object.keys(REGIONS).map(r => [r, r]), [ONLINE, ONLINE]].forEach(([r, label]) => {
@@ -952,7 +959,7 @@
       return (!state.provider || s._pkey === state.provider) &&
         (ignoreGroup || state.group === 'all' || s._group === state.group) &&
         (ignoreRegion || !state.region || s._regions.includes(state.region)) &&
-        (ignoreRegion || !state.area || s._area === state.area || s._area === 'כל הארץ');
+        (ignoreRegion || !state.area || s._areas.includes(state.area) || s._area === 'כל הארץ');
     }
 
     const ICON = {
